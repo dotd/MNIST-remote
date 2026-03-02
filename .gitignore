@@ -12,3 +12,4 @@ __pycache__/
 *.pt
 *.egg-info/
 venv/
+models/
