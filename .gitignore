@@ -11,3 +11,4 @@ __pycache__/
 *.pyzwz
 *.pt
 *.egg-info/
+venv/
