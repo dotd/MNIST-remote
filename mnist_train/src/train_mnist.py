@@ -7,11 +7,13 @@ import torch.optim as optim
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
+from mnist_train.definitions import DATA_FOLDER, MODELS_FOLDER, LOGS_FOLDER
+
 logger = logging.getLogger(__name__)
 
 
 def setup_logging():
-    os.makedirs("logs", exist_ok=True)
+    os.makedirs(LOGS_FOLDER, exist_ok=True)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     fmt = "%(asctime)s %(levelname)s %(message)s"
     logging.basicConfig(
@@ -19,7 +21,7 @@ def setup_logging():
         format=fmt,
         handlers=[
             logging.StreamHandler(),
-            logging.FileHandler(f"logs/log_{timestamp}.txt"),
+            logging.FileHandler(f"{LOGS_FOLDER}log_{timestamp}.txt"),
         ],
     )
 
@@ -95,8 +97,8 @@ def main():
         transforms.Normalize((0.1307,), (0.3081,)),
     ])
 
-    train_dataset = datasets.MNIST("./data", train=True, download=True, transform=transform)
-    test_dataset = datasets.MNIST("./data", train=False, transform=transform)
+    train_dataset = datasets.MNIST(DATA_FOLDER, train=True, download=True, transform=transform)
+    test_dataset = datasets.MNIST(DATA_FOLDER, train=False, transform=transform)
 
     train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=1000)
@@ -110,8 +112,10 @@ def main():
         train(model, device, train_loader, optimizer, criterion, epoch)
         evaluate(model, device, test_loader, criterion)
 
-    torch.save(model.state_dict(), "mnist_mlp.pt")
-    logger.info("Model saved to mnist_mlp.pt")
+    model_path = f"{MODELS_FOLDER}mnist_mlp.pt"
+    os.makedirs(MODELS_FOLDER, exist_ok=True)
+    torch.save(model.state_dict(), model_path)
+    logger.info(f"Model saved to {model_path}")
 
 
 if __name__ == "__main__":
